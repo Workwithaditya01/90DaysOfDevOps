@@ -4,7 +4,7 @@ Part of the **#90DaysOfDevOps** challenge by **TrainWithShubham**.
 
 Today's goal was to practice Linux fundamentals with real commands: checking processes, inspecting a systemd service, reading logs, and running a small troubleshooting flow.
 
-📄 **Full practice log with outputs and screenshots:** [linux.md](./linux.md)
+📄 **Full practice log with outputs and screenshots:** [linux.md](D:\devops\90DaysOfDevops\Day04\linux-practice.md)
 
 ---
 
