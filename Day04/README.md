@@ -1,162 +1,122 @@
 # Day 04 – Linux Practice: Processes and Services
 
-## 📖 Overview
+Part of the **#90DaysOfDevOps** challenge by **TrainWithShubham**.
 
-Day 04 focused on gaining hands-on experience with Linux processes, system services, and log management. The objective was to understand how Linux manages running applications and services while practicing basic troubleshooting techniques commonly used by DevOps Engineers.
+Today's goal was to practice Linux fundamentals with real commands: checking processes, inspecting a systemd service, reading logs, and running a small troubleshooting flow.
 
----
-
-## 🎯 Objectives
-
-- Practice Linux process management
-- Inspect and manage system services
-- Analyze system logs
-- Perform basic troubleshooting using Linux commands
+📄 **Full practice log with outputs and screenshots:** [linux.md](./linux.md)
 
 ---
 
-## ✅ Tasks Completed
+## Environment
 
-- [x] Checked running processes
-- [x] Inspected a systemd service
-- [x] Viewed service logs
-- [x] Practiced basic troubleshooting
-- [x] Documented command usage
+| Item | Details |
+|------|---------|
+| OS | Ubuntu (systemd-based) |
+| Host | AWS EC2 instance (`ubuntu@ip-172-31-35-138`) |
+| Service inspected | `cron` |
+| Date | 13 Dec 2026 |
 
 ---
 
-# 🖥️ Process Checks
+## What I Practiced
 
-### Display all running processes
+### 1. Process Checks
+| Command | Purpose |
+|---------|---------|
+| `sleep 600 &` | Created a test background process |
+| `ps aux \| grep sleep` | Listed all processes and filtered for my test process |
+| `pgrep -a sleep` | Found the PID by name with the full command line |
+| `top -b -n 1 \| head -15` | Took a one-time snapshot of system load, CPU, memory and top processes |
+| `kill <PID>` | Stopped the test process gracefully (SIGTERM) |
+
+### 2. Service Checks (`cron`)
+| Command | Purpose |
+|---------|---------|
+| `systemctl status cron` | Checked state, boot setting, main PID and latest logs |
+| `systemctl list-units --type=service --state=running` | Listed all running services (23 on this instance) |
+| `systemctl is-active cron` / `is-enabled cron` | Quick one-word checks for scripts |
+
+### 3. Log Checks
+| Command | Purpose |
+|---------|---------|
+| `journalctl -u cron -n 20 --no-pager` | Read the last 20 log lines for the `cron` service |
+| `sudo tail -n 50 /var/log/syslog` | Read the most recent system-wide log entries |
+
+### 4. Mini Troubleshooting Flow
+Scenario: the `cron` service stopped and scheduled jobs are not running.
+
+```text
+stop cron  →  is-active  →  status  →  journalctl -u  →  pgrep  →  start cron  →  verify
+```
 
 ```bash
-ps -ef
+sudo systemctl stop cron          # simulate the failure
+systemctl is-active cron          # confirm it is down
+systemctl status cron             # look for clues
+journalctl -u cron -n 20          # find out why
+pgrep -a cron                     # confirm no process exists
+sudo systemctl start cron         # fix
+systemctl status cron             # verify it is back
 ```
 
-### Monitor system processes in real time
+---
+
+## Key Learnings
+
+1. **`systemctl status` is the first stop** when a service misbehaves. It shows whether the service is running, enabled at boot, and its recent logs.
+2. **Logs explain the why.** `journalctl -u <service>` showed each stop and start of `cron` with timestamps (e.g. `Stopping...` → `Deactivated successfully` → `Started`).
+3. **`ps`/`pgrep` show what is really running,** regardless of what the service manager reports.
+4. **`kill` before `kill -9`.** SIGTERM lets a process shut down cleanly; SIGKILL is the last resort.
+5. **`start/stop` vs `enable/disable`:** the first pair acts now, the second controls startup at boot.
+6. **Not every log line is an error.** The `cron` log showed a harmless warning about an unset `EXTRA_OPTS` variable, and syslog contained AppArmor `DENIED` audit entries for the `who` command. Reading logs means judging which lines actually matter.
+
+**Troubleshooting pattern:** `status → logs → process → fix → verify`
+
+---
+
+## Command Cheat Sheet
 
 ```bash
-top
-```
+# Processes
+ps aux | grep <name>
+pgrep -a <name>
+top -b -n 1 | head -15
+kill <PID>            # graceful
+kill -9 <PID>         # force
 
-### Search for a specific process
+# Services
+systemctl status <service>
+systemctl list-units --type=service --state=running
+systemctl list-units --type=service --state=failed
+systemctl is-active <service>
+systemctl is-enabled <service>
+sudo systemctl start|stop|restart <service>
 
-```bash
-pgrep ssh
+# Logs
+journalctl -u <service> -n 20 --no-pager
+journalctl -u <service> -f
+journalctl -u <service> --since "10 minutes ago"
+journalctl -p err
+sudo tail -n 50 /var/log/syslog
+sudo tail -f /var/log/syslog
 ```
 
 ---
 
-# ⚙️ Service Checks
+## Folder Structure
 
-### Check the status of a service
-
-```bash
-systemctl status ssh
-```
-
-### List all active services
-
-```bash
-systemctl list-units --type=service
-```
-
----
-
-# 📄 Log Checks
-
-### View logs of a specific service
-
-```bash
-journalctl -u ssh
-```
-
-### View the last 50 lines of system logs
-
-```bash
-tail -n 50 /var/log/syslog
-```
-
-> **Note:** Depending on your Linux distribution, the log file may be `/var/log/messages` instead of `/var/log/syslog`.
-
----
-
-# 🔍 Mini Troubleshooting
-
-### Scenario
-
-Verify whether the SSH service is running correctly.
-
-### Commands Used
-
-```bash
-systemctl status ssh
-journalctl -u ssh
-```
-
-### Troubleshooting Steps
-
-1. Checked the service status.
-2. Verified whether the service was active.
-3. Reviewed recent logs.
-4. Confirmed there were no errors.
-
----
-
-# 📚 Commands Practiced
-
-| Category | Commands |
-|----------|----------|
-| Process Management | `ps`, `top`, `pgrep` |
-| Service Management | `systemctl status`, `systemctl list-units` |
-| Log Management | `journalctl`, `tail` |
-
----
-
-# 💡 Key Learnings
-
-- Understood how Linux manages processes.
-- Learned the difference between a process and a service.
-- Practiced monitoring processes using `ps`, `top`, and `pgrep`.
-- Learned how to inspect services using `systemctl`.
-- Explored Linux logs using `journalctl`.
-- Gained confidence in basic Linux troubleshooting.
-
----
-
-# 🛠️ Skills Practiced
-
-- Linux
-- Process Management
-- systemd
-- Service Management
-- Log Analysis
-- Linux Troubleshooting
-- DevOps Fundamentals
-
----
-
-# 🚀 Outcome
-
-Day 04 strengthened my understanding of Linux internals through practical exercises. Process monitoring, service management, and log analysis are essential DevOps skills that form the foundation for managing production Linux servers.
-
----
-
-## 📂 Repository Structure
-
-```
+```text
 Day04/
-├── README.md
-└── linux-practice.md
+├── README.md        # Summary of the day (this file)
+├── linux.md         # Full practice log with outputs
+└── Screenshots/     # Screenshots of every command
 ```
 
 ---
 
-## 🔗 Connect With Me
+## Connect
 
-- **LinkedIn:** *(Add your LinkedIn profile link)*
-- **GitHub:** *(Add your GitHub profile link)*
+Sharing my learning in public on LinkedIn.
 
----
-
-⭐ If you found this repository helpful, consider giving it a **Star** and follow my **#90DaysOfDevOps** journey!
+#90DaysOfDevOps #DevOpsKaJosh #TrainWithShubham
