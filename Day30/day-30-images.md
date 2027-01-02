@@ -962,13 +962,5 @@ docker system df
 
 ---
 
-## Notes on corrections made
 
-The following command issues in the original notes have been clarified in this version:
-
-1. **Nginx `docker run`:** Corrected the position of the container name. Use `docker run -d --name nginx-demo -p 8080:80 nginx`.
-2. **Interactive `docker exec`:** Explained that `docker exec -it nginx-demo nginx` runs the Nginx executable, not a shell. Use `docker exec -it nginx-demo sh` to open a shell.
-3. **`docker container prune -a`:** Removed as an invalid option. `docker container prune` already removes all stopped containers.
-4. **Image pruning:** Clarified that `docker image prune` removes dangling images by default; `docker image prune -a` removes all images not used by existing containers.
-5. **Image layers:** Clarified that filesystem-changing instructions normally create filesystem layers, while metadata/configuration instructions can appear as `0B` history entries.
 
